@@ -1,6 +1,6 @@
 # BingOut — Project Status, Goals & Step-by-Step Milestones
 
-> **Reference:** Cross-checked against [WEBAPP_PLAN.md](../WEBAPP_PLAN.md) and the live codebase in `src/` (`EsanXD/BingOut`).
+> **Reference:** Cross-checked against [WEBAPP_PLAN.md](./WEBAPP_PLAN.md) and the live codebase in `src/` (`EsanXD/BingOut`).
 
 ---
 

@@ -46,4 +46,4 @@ npx vitest run     # Unit test suite
 npm run db:push    # Push Drizzle schema to PostgreSQL
 ```
 
-See [WEBAPP_PLAN.md](./WEBAPP_PLAN.md) for the full architecture and schema blueprint.
+See [docs/WEBAPP_PLAN.md](./docs/WEBAPP_PLAN.md) for the full architecture and schema blueprint, and [docs/milestones.md](./docs/milestones.md) for the project audit and step-by-step roadmap.
