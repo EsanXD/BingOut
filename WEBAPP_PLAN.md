@@ -514,43 +514,69 @@ ORDER BY (ug1.playtime_mins + ug2.playtime_mins) DESC;
 
 ---
 
-## 11. Phased Development Roadmap
+## 11. Master TODO List & Live Implementation Status
 
-### Phase 1: Playable MVP (Weeks 1–3)
-**Goal:** Two friends can connect Steam + Epic (OAuth + quick-pick/importers), choose their game spread (`1 game`, `3–5`, or `full chaos`), generate an AI-first Lockout Bingo board, and play live with mandatory screenshot proof.
-- [ ] Project scaffold: Next.js (App Router, TS), Tailwind + shadcn/ui, Drizzle ORM, Supabase (Postgres, Realtime, Storage).
-- [ ] Steam OpenID 2.0 auth + `GetOwnedGames` library sync (with private-profile guide UX).
-- [ ] Epic Account OAuth login + searchable Epic catalog quick-picker + JSON/CSV importer (Playnite / Heroic / Epic GDPR export).
-- [ ] IGDB metadata sync for cross-store canonical game matching, cover art, and genres/modes.
-- [ ] Shared library intersection + "Ready Pool" picker + configurable Game Spread (`single`, `playlist`, `chaos`).
-- [ ] **AI-First Objective Generator** (structured JSON + `proof_hint` + Postgres caching) + genre-template fallback + balanced `3x3` & `5x5` board builder.
-- [ ] Lobby invite codes, live Lockout Bingo board, `Ctrl+V` WebP screenshot upload (server-enforced on non-deterministic squares), win-condition detector, and countdown timer.
+> Living checklist of everything already built in **BingOut**, what needs to be wired for production, and upcoming features (including Custom Boards & Community Challenges).
 
-### Phase 2: Auto-Verification, Vetoes & Weekly Mode (Weeks 4–6)
-**Goal:** Mix in auto-verified Steam achievements, polish match flow, and make Weekly Pop-In/Pop-Out shine.
-- [ ] Steam Achievements integration (unearned filtering + `is_deterministic = true` auto-verification polling—no screenshot required).
-- [ ] Pre-match **Veto & AI Reroll** phase + post-match objective upvote/downvote pruning.
-- [ ] Rival **Dispute / Review** flow + live Activity & Proof Feed with lightbox viewer.
-- [ ] Weekly Pop-In/Pop-Out mode: async-safe objective filtering, pause/resume, and **Discord Webhook** notifications with embedded proof screenshots.
-- [ ] Post-match summary & shareable results card with proof highlight gallery.
-
-### Phase 3: Public Polish & Power Features (Weeks 7+)
-**Goal:** Ready for public users, richer replayability, and extra modes.
-- [ ] Rate limiting, abuse protection, and automated 30-day screenshot storage cleanup.
-- [ ] Optional **AI Vision Referee** toggle for fun automatic proof checks.
-- [ ] User profiles: match history, win/loss records, favorite challenge genres.
-- [ ] Expanded formats: 2v2 Teams, 3–4 Player Free-For-All Lockout, Custom Manual Square Editor.
-- [ ] Optional open-source desktop companion CLI/tray app to auto-detect **installed** Steam + Epic games locally.
+### A. Completed Foundation (Built & Verified Locally)
+- [x] Next.js 15 (App Router + TypeScript) + Tailwind CSS + Vitest unit test suite (17 passing tests) + GitHub repo published (`EsanXD/BingOut`).
+- [x] **Tactical Arcade Broadcast UI:** Custom typography (`Barlow Condensed`, `Space Grotesk`, `JetBrains Mono`), dot-grid obsidian theme, Acid Volt / Cyan / Vermilion palette, coordinate-stamped Bingo tiles (`A1`–`F6`), hazard-striped Veto phase.
+- [x] **Trust-First Auth (No Steam Login):** Built-in Email/Password (`scrypt` salted hashing + signed HTTP-only cookies) + Direct Google OAuth 2.0 & Firebase ID Token verification routes + Demo persona switcher (`Alex` / `Sam`).
+- [x] **Public Steam Profile Linker & Scraper:** Accepts profile URLs, vanity names, or SteamID64; scrapes public XML/HTML or Steam Web API; warns clearly when profile or Game Details are private.
+- [x] **Epic Games & Non-Steam Library Support:** Playnite/Heroic/GDPR JSON/CSV importer, searchable Epic catalog quick-picker, Non-Steam game console (`Game Pass`, `Switch`, `PlayStation`, `Riot`, `Battle.net`, etc.), and 1-click rival **"✓ I Own This"** confirmation in match lobbies.
+- [x] **Game Voting, Mutual Ready Gates & RNG Spin Animations:** Strict Ready/Unready gating across every stage (`Vote → RNG Spin → Veto → Live`); unanimous agreement auto-picks; CS:GO Case Opening reel + 5-Slot Playlist Draft Carousel with 1-in-4 razor-edge near-misses and synthesized audio ticks.
+- [x] **Readable ~5-Word Objectives & `ANY GAME` Category:** Literal 3–6 word tiles readable without clicking, configurable `ANY GAME` ratio (`0% / 25% / 50% / 100%`), and server-enforced no-game-reuse validation.
+- [x] **Screenshot Proof vs Honor System & Storage Hygiene:** Match-level `proofMode` (`screenshot` vs `honor`), `Ctrl+V` instant paste, client WebP compression, PNG/WebP/JPG magic-byte checks, 2 MB hard server limit, automatic **1-hour post-match screenshot cleanup** + 7-day fallback TTL.
+- [x] **Live Match Controls & Post-Match Highlight Reel:** SSE live updates, countdown clock + Pause/Resume, accidental Unclaim undo, Rival Dispute/Approve, Discord Webhooks, elapsed timestamps (`+MM:SS`), and animated timestamp-to-timestamp post-match replay with 60+ triggered funny commentary lines.
 
 ---
 
-## 12. Recommended Immediate Next Steps
+### B. Production Wiring & Infrastructure (Needs Keys / Cloud Hookup)
+- [ ] **PostgreSQL + Drizzle Persistence Adapter:** Wire `src/lib/store.ts` to read/write live Supabase PostgreSQL tables (`src/db/schema.ts`) when `DATABASE_URL` is present instead of `.data/db.json`, and run `npm run db:push`.
+- [ ] **Multi-Instance Real-Time Sync:** Swap or back `src/lib/realtime.ts` with **Supabase Realtime** (Postgres Changes / Broadcast) so live board updates work across multiple serverless instances on Vercel (in-memory SSE only broadcasts within a single Node process).
+- [ ] **Cloud Screenshot Storage + Lifecycle Rule:** Configure **Cloudflare R2** (10 GB free, \$0 egress) or **Supabase Storage** bucket (`proofs`) with an automatic **1-hour post-match delete** (via scheduled cron/Edge Function) + **7-day bucket lifecycle rule** as a safety net.
+- [ ] **Google Sign-In Production Setup:** Provision either **Google OAuth 2.0** (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`), **Firebase Auth** (add client popup button wired to `POST /api/auth/firebase`), or migrate auth fully to **Supabase Auth**.
+- [ ] **Password Reset & Email Verification:** Add forgot-password / email verification flow (via Resend or Supabase/Firebase Auth) if opening beyond friends.
+- [ ] **Live External API Keys in `.env.local`:**
+  - [ ] `GEMINI_API_KEY` (Google AI Studio — powers AI-first bespoke challenges)
+  - [ ] `STEAM_WEB_API_KEY` (optional speedup over public XML/HTML scraping)
+  - [ ] `TWITCH_CLIENT_ID` & `TWITCH_CLIENT_SECRET` (IGDB cross-store matching, covers, and game summaries)
+- [ ] **Vercel / Hosting Deployment:** Deploy `EsanXD/BingOut`, set `NEXT_PUBLIC_APP_URL` to HTTPS production domain, and verify secure cookies + OAuth redirect URIs.
 
-1. **Register Developer Credentials:**
-   - Steam Web API Key (`https://steamcommunity.com/dev/apikey`)
-   - Twitch / IGDB API Client ID & Secret (`https://dev.twitch.tv/console`)
-   - Epic Games Developer Portal App (`https://dev.epicgames.com/portal`) for OAuth login
-   - Gemini API Key (or preferred LLM provider) for structured AI objective generation
-   - Supabase Project (free tier gives Postgres + Realtime + Storage)
-2. **Design & Test the LLM Prompt:** Validate the structured JSON prompt across 5–10 diverse games (e.g., an FPS, a cozy farming sim, a roguelike, a competitive battler, and a puzzle game) to verify objective creativity and screenshot `proof_hint` quality.
-3. **Initialize the Repo:** Scaffold the Next.js + Supabase project in this workspace and build the Steam OpenID → Shared Intersection → AI Board Generation vertical slice first so you can test real matches with a friend right away.
+---
+
+### C. Custom Boards & Community Challenge Pipeline (Next Major Feature)
+- [ ] **Private Custom Challenge Creator:** Let users create custom challenges (bound to a game or `ANY GAME`) saved privately to their profile for immediate use with friends (inside jokes, house rules).
+- [ ] **Custom Board Builder / Editor:** Let a host manually build or tweak a full `3×3` / `5×5` board (mix of AI-generated squares + custom manual squares), save reusable **"Board Packs"** (e.g., *"Friday Night Chaos Pack"*), and share packs via link or code.
+- [ ] **Global Community Submission Pipeline (4-Layer Anti-Junk):**
+  - [ ] Opt-in **"Submit to Global Pool"** checkbox on custom challenges (default stays private).
+  - [ ] **Layer 1 — AI Gatekeeper (`gemini-2.5-flash-lite`):** Rejects spam/profanity/gibberish, verifies the mechanic fits the game, checks for semantic duplicates against existing DB challenges, and suggests a crisp ~5-word rewrite.
+  - [ ] **Layer 2 — Trial / Probation Pool (`status: "trial"`):** Boards pull at most 1–2 trial squares (`COMMUNITY` badge); auto-promotes to `approved` after `>= 3` claims with `< 30%` veto rate & `0` reports; auto-retires if vetoed `>= 3` times with `0` claims or `>= 2` reports.
+  - [ ] **Layer 3 — Verified Global Game Catalog:** Keep free-text Non-Steam games user-scoped; require Steam AppID or IGDB search match for adding games to the global catalog.
+  - [ ] **Layer 4 — Anti-Spam & Trust Score:** Require `>= 1` completed match before submitting globally, cap at 3–5 submissions/day, and track quiet author trust scores + a lightweight `/admin/review` queue for flagged items.
+
+---
+
+### D. AI Generator Cost & Quality Flywheel
+- [ ] **Single-Shot Multi-Duration Generation:** Update [src/lib/ai-generator.ts](file:///home/esan/Documents/SteamChallenge/src/lib/ai-generator.ts) to generate 15 challenges covering `1h`, `2-3h`, and `weekly` in a single LLM call per unseen game (cuts API calls by 3×).
+- [ ] **Disable Thinking Tokens (`thinkingBudget: 0`):** Set `thinkingConfig: { thinkingBudget: 0 }` on Gemini 2.5 Flash/Flash-Lite calls for faster generation and ~3–5× lower output token cost.
+- [ ] **Implicit Veto/Claim Quality Loop:** Auto-increment `upvotes` on a `game_objectives` row whenever players claim it, and auto-increment `downvotes` whenever players veto/ban it pre-match—retiring heavily vetoed AI challenges automatically.
+- [ ] **AI Abuse Guardrail:** Restrict automatic AI generation to verified Steam/Epic/IGDB games (cap custom Non-Steam AI generation per user/day).
+
+---
+
+### E. Gameplay Polish & Future Modes
+- [ ] **Player Profiles & Stats Page (`/profile`):** Win/loss record, favorite games, fastest Bingo time, total squares claimed, and saved match history.
+- [ ] **Shareable Post-Match Card:** One-click copy/export PNG summary image of the final board, score, and top replay quote for Discord.
+- [ ] **Expanded Match Formats:** 2v2 Teams and 3–4 Player Free-For-All Lockout.
+- [ ] **In-Match Sound & Polish:** Optional subtle SFX on square lock, rival claim alert, Bingo threat warning ("1 square away!"), and victory fanfare.
+- [ ] **Rate Limiting & Abuse Protection:** Add IP/user rate limits on auth endpoints, Steam scraping, and proof uploads before public launch.
+- [ ] **Optional AI Vision Referee (Stretch):** Toggleable vision check that previews uploaded screenshots against `proof_hint` with a fun confidence badge (non-blocking).
+
+---
+
+## 12. Quick Next-Session Starting Points
+
+1. **To start playing with real AI + live friends right now:** Add `GEMINI_API_KEY` to `.env.local` and wire up the **Single-Shot Multi-Duration + Veto/Claim Feedback Loop** (Section 11D).
+2. **To build the next flagship feature:** Implement **Private Custom Challenges & the Custom Board Builder** (Section 11C).
+3. **To deploy online for friends:** Provision a free **Supabase** project + **Cloudflare R2** bucket, wire the Drizzle Postgres adapter & Supabase Realtime (Section 11B), and deploy to **Vercel**.
