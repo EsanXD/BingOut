@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #0d0e10;
+  --bg-panel: #15171a;
+  --bg-elevated: #1c1f24;
+  --border-hard: #2b2f36;
+  --border-bright: #414752;
+  --ink-primary: #f4f1ea;
+  --ink-muted: #9a9e9c;
+  --accent-volt: #d4ff00;
+  --p1-cyan: #00d2ff;
+  --p2-coral: #ff4d2e;
+  --danger-ban: #ff2a55;
+}
+
+@theme inline {
+  --font-display: var(--font-display), "Barlow Condensed", sans-serif;
+  --font-sans: var(--font-sans), "Space Grotesk", sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", monospace;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(
+    rgba(244, 241, 234, 0.065) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+  color: var(--ink-primary);
+  font-family: var(--font-sans), "Space Grotesk", system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+.font-display {
+  font-family: var(--font-display), "Barlow Condensed", sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.font-mono {
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+}
+
+/* Tactile arcade panel shadow */
+.panel-hard {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-hard);
+  box-shadow: 4px 4px 0px #050607;
+}
+
+/* Hazard diagonal stripes for Veto/Ban mode */
+.bg-hazard-red {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 42, 85, 0.16),
+    rgba(255, 42, 85, 0.16) 10px,
+    rgba(21, 23, 26, 0.92) 10px,
+    rgba(21, 23, 26, 0.92) 20px
+  );
+}
+
+/* Subtle broadcast scanline accent */
+.bg-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02),
+    rgba(255, 255, 255, 0.02) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Crisp scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #0d0e10;
+}
+::-webkit-scrollbar-thumb {
+  background: #2b2f36;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #484f5c;
+}
